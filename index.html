@@ -18,10 +18,11 @@ async function enter(){
  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(env.signature),data))throw Error()
  const {origin}=JSON.parse(new TextDecoder().decode(data))
  if(origin==='offline'){msg.textContent='放映厅暂未开放，等弟弟开场吧。';btn.hidden=false;return}
- if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error()
+ if(origin!=='https://nd9cl58x-18732.jpe1.devtunnels.ms')throw Error()
  location.replace(origin+'/')
  }catch{msg.textContent='暂时连不上放映厅，请稍后重试。';btn.hidden=false}
  finally{clearTimeout(timer)}
 }
 btn.onclick=enter;enter()
 </script></html>
+

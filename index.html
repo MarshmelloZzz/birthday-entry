@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>生日放映厅</title><style>
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#30595a,#102f36);color:#193b40;font:16px/1.7 system-ui}main{width:min(86vw,370px);background:#fff0cf;text-align:center;border-radius:9px;box-shadow:0 14px 50px #081a2188;padding:36px 0 26px}small{letter-spacing:5px;color:#ad402c}h1{letter-spacing:5px;font-family:serif;margin:10px 0}p{border-top:2px dashed #b78c60;margin:0;padding:24px 20px 12px}svg{display:block;width:100%}button{font:inherit;background:#b83d27;color:#fff3d6;border:4px double #e99d72;padding:7px 30px;border-radius:4px;cursor:pointer}</style>
+<main><small>★ 弟弟影业 ★</small><h1>生日放映厅</h1>
+<svg viewBox="0 0 360 90" aria-hidden="true"><circle cx="244" cy="47" r="38" fill="#e99755"/><path fill="#70938a" d="M0 74L68 35 112 55 162 9 238 65 308 38 360 80V90H0Z"/><path fill="#fff5d6" d="M132 37L162 9 202 38 167 27 152 35 155 25Z"/><path fill="#234950" d="M0 55L110 85 209 58 263 72 360 43V90H0Z"/></svg>
+<p role="status">正在连接放映厅…</p><button hidden>重新连接</button></main>
+<script>
+const btn=document.querySelector('button'),msg=document.querySelector('p')
+const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+async function enter(){
+ btn.hidden=true;msg.textContent='正在连接放映厅…'
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000)
+ try{
+ const r=await fetch('./endpoint.json?t='+Date.now(),{cache:'no-store',redirect:'error',credentials:'omit',signal:ctrl.signal})
+ if(!r.ok)throw Error()
+ const env=await r.json(),data=decode(env.payload)
+ const key=await crypto.subtle.importKey('spki',decode('MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEArERbYdt99DJVh4zVktJ4H3Myg66uK4HT4RNLRf+CDKbTRrSA47Qz4RLEznY/+gJUA5/xn0vs3G5DEz1b3wcoGRHDnfqxB4z5QVly0BQ75x8lV239awbeHUAEj0uFTGcazs5Q5k557+jxSTITreEHpMs3taPgWitgwFEmH6LE8ahgx2qK1LlFYe275J0R1abjfSDbx9XlLxn+snGAVZZMVjpDyH3aw9RoKKyjq1BWDdfaNrco42PnRYQ6eLiaEkTWlQPwAirZA76bzGcA2dJL6ZkxIHNhzR5fZ8PogBgAYdECTYuOsSM1XhTZdMvtFhDAeqNHzEUIDshhrh4vzi5lc+nV4yZJ9SdC64WxT/3rt7n9DIVRGuCXGWtfsh8mm2jxfie2XG8BPAFiF6rEHxnBOLQbX6WYOP8Bjln04CQcu/Lkt2ERa0kOGouTIy1/boxAOEGxN0alCKGXEHgQbsLQYAX8g3IvrY730Ko20+cDlDCSQnQw32pkAErhNwgPcQY7AgMBAAE='),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify'])
+ if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(env.signature),data))throw Error()
+ const {origin}=JSON.parse(new TextDecoder().decode(data))
+ if(origin==='offline'){msg.textContent='放映厅暂未开放，等弟弟开场吧。';btn.hidden=false;return}
+ if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error()
+ location.replace(origin+'/')
+ }catch{msg.textContent='暂时连不上放映厅，请稍后重试。';btn.hidden=false}
+ finally{clearTimeout(timer)}
+}
+btn.onclick=enter;enter()
+</script></html>
